@@ -90,6 +90,21 @@ export function clearCache() {
 // ── API wrapper ─────────────────────────────────────────────────────
 
 /**
+ * List the seasons the site currently has archives enabled for.
+ * Public endpoint (no login needed). Only numbered seasons ('s01',
+ * 's02', ...) are returned — other archive kinds use different
+ * formats this module doesn't handle.
+ *
+ * @returns {Promise<string[]>} Season codes (e.g. 's01'), or [] on failure
+ */
+export function getSeasons() {
+  return cachedFetch('seasons', async () => {
+    const data = await apiGet('/archives/seasons');
+    return (data?.seasons || []).filter(s => /^s\d{2}$/.test(s));
+  }).then(r => r || []);
+}
+
+/**
  * List rooms that have archive footage for a season.
  *
  * @param {string} season - e.g. 's03'
